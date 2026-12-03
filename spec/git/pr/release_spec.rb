@@ -110,6 +110,49 @@ RSpec.describe Git::Pr::Release do
         MARKDOWN
       }
     end
+    context "checked items other than PRs" do
+      let(:old_body) { <<~OLD_BODY }
+        - [x] #3 Provides a creating release pull-request object for template @hakobe
+
+        * [x] Announce the release
+        * [ ] Deploy to staging
+            * [x] Wait for the build
+      OLD_BODY
+      let(:new_body) { <<~NEW_BODY }
+        - [ ] #3 Provides a creating release pull-request object for template @hakobe
+
+        * [ ] Announce the release
+        * [ ] Deploy to staging
+            * [ ] Wait for the build
+      NEW_BODY
+
+      it "keeps only the checked line" do
+        expect(merge_pr_body(old_body, new_body)).to eq <<~MARKDOWN.chomp
+          - [x] #3 Provides a creating release pull-request object for template @hakobe
+
+          * [x] Announce the release
+          * [ ] Deploy to staging
+              * [x] Wait for the build
+        MARKDOWN
+      end
+
+      it "keeps checks when an item is added before checked items" do
+        actual = merge_pr_body(<<~OLD, <<~NEW)
+          * [x] Announce the release
+          * [x] Deploy to staging
+        OLD
+          * [ ] Check the labels
+          * [ ] Announce the release
+          * [ ] Deploy to staging
+        NEW
+
+        expect(actual).to eq <<~MARKDOWN.chomp
+          * [ ] Check the labels
+          * [x] Announce the release
+          * [x] Deploy to staging
+        MARKDOWN
+      end
+    end
   end
 
   describe "#host_and_repository_and_scheme" do
