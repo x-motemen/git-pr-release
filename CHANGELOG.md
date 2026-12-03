@@ -1,5 +1,11 @@
 # git-pr-release
 
+## v2.7.0 (2026-12-03)
+
+[full changelog](https://github.com/x-motemen/git-pr-release/compare/v2.6.0...v2.7.0)
+
+* (#137) Keep checked items other than PRs when regenerating the description (@hitode909)
+
 ## v2.6.0 (2026-09-09)
 
 [full changelog](https://github.com/x-motemen/git-pr-release/compare/v2.5.0...v2.6.0)
