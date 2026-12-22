@@ -110,6 +110,41 @@ RSpec.describe Git::Pr::Release do
         MARKDOWN
       }
     end
+    context "new pr added right before a pr whose line has changed" do
+      it {
+        actual = merge_pr_body(<<~OLD_BODY, <<~NEW_BODY)
+          - [ ] #1 @alice
+          - [x] #3 @bob
+        OLD_BODY
+          - [ ] #1 @alice
+          - [ ] #2 @dave
+          - [ ] #3 @carol
+        NEW_BODY
+
+        expect(actual).to eq <<~MARKDOWN.chomp
+          - [ ] #1 @alice
+          - [ ] #2 @dave
+          - [x] #3 @bob
+        MARKDOWN
+      }
+    end
+    context "pr removed and another pr added at its position" do
+      it {
+        actual = merge_pr_body(<<~OLD_BODY, <<~NEW_BODY)
+          - [ ] #1 @alice
+          - [x] #3 @bob
+        OLD_BODY
+          - [ ] #1 @alice
+          - [ ] #4 @dave
+        NEW_BODY
+
+        expect(actual).to eq <<~MARKDOWN.chomp
+          - [ ] #1 @alice
+          - [x] #3 @bob
+          - [ ] #4 @dave
+        MARKDOWN
+      }
+    end
     context "checked items other than PRs" do
       let(:old_body) { <<~OLD_BODY }
         - [x] #3 Provides a creating release pull-request object for template @hakobe

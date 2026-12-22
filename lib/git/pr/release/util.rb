@@ -126,13 +126,20 @@ ERB
           # and use the original old lines (with their checks) in the result
           old_lines = old_body.split(/\r?\n/)
           old_lines_unchecked = old_lines.map { |line| line.sub(/^(\s*[-*] )\[x\] /, '\1[ ] ') }
+          new_lines = new_body.split(/\r?\n/)
 
-          Diff::LCS.traverse_balanced(old_lines_unchecked, new_body.split(/\r?\n/)) do |event|
+          # Compare pull-request lines by their number only, so that a line whose
+          # text has changed (e.g. a new assignee) still matches its old line
+          diff_key = ->(line) { line[/^- \[ \] #\d+\b/] || line }
+
+          Diff::LCS.traverse_balanced(old_lines_unchecked.map(&diff_key), new_lines.map(&diff_key)) do |event|
             say "diff: #{event.inspect}", :trace
             action, old, new = *event
-            old_nr, old_line_unchecked = *old
+            old_nr, = *old
+            new_nr, = *new
             old_line = old_lines[old_nr] # the original line with its check
-            new_nr, new_line = *new
+            old_line_unchecked = old_lines_unchecked[old_nr]
+            new_line = new_lines[new_nr]
 
             case action
             when '='
@@ -145,7 +152,8 @@ ERB
               say "Use old line: #{old_line}", :trace
               pr_body_lines << old_line
             when '!'
-              if [ old_line_unchecked, new_line ].all? { |line| /^- \[ \]/ === line }
+              if [ old_line_unchecked, new_line ].all? { |line| /^- \[ \]/ === line } &&
+                 ![ old_line_unchecked, new_line ].all? { |line| /^- \[ \] #\d+\b/ === line }
                 say "Found checklist diff; use old one: #{old_line}", :trace
                 pr_body_lines << old_line
               else
