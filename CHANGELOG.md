@@ -1,5 +1,11 @@
 # git-pr-release
 
+## v2.7.1 (2026-12-23)
+
+[full changelog](https://github.com/x-motemen/git-pr-release/compare/v2.7.0...v2.7.1)
+
+* (#140) Match pull-request lines by number in merge_pr_body (#136) (@zerafachris)
+
 ## v2.7.0 (2026-12-03)
 
 [full changelog](https://github.com/x-motemen/git-pr-release/compare/v2.6.0...v2.7.0)
