@@ -124,7 +124,23 @@ RSpec.describe Git::Pr::Release do
         expect(actual).to eq <<~MARKDOWN.chomp
           - [ ] #1 @alice
           - [ ] #2 @dave
-          - [x] #3 @bob
+          - [x] #3 @carol
+        MARKDOWN
+      }
+    end
+    context "pr whose line has changed" do
+      it {
+        actual = merge_pr_body(<<~OLD_BODY, <<~NEW_BODY)
+          - [x] #1 @alice
+          - [ ] #3 @bob
+        OLD_BODY
+          - [ ] #1 @carol
+          - [ ] #3 @bob
+        NEW_BODY
+
+        expect(actual).to eq <<~MARKDOWN.chomp
+          - [x] #1 @carol
+          - [ ] #3 @bob
         MARKDOWN
       }
     end

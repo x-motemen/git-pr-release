@@ -143,8 +143,15 @@ ERB
 
             case action
             when '='
-              say "Use old line: #{old_line}", :trace
-              pr_body_lines << old_line
+              if /^- \[ \] #\d+\b/ === new_line
+                # Same pull-request: use the new line so that its text (e.g. the
+                # assignee) is current; its check is restored from check_status below
+                say "Use new line: #{new_line}", :trace
+                pr_body_lines << new_line
+              else
+                say "Use old line: #{old_line}", :trace
+                pr_body_lines << old_line
+              end
             when '+'
               say "Use line as is: #{new_line}", :trace
               pr_body_lines << new_line
